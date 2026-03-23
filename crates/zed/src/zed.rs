@@ -375,6 +375,22 @@ pub fn initialize_workspace(
     .detach();
 
     cx.observe_new(|_multi_workspace: &mut MultiWorkspace, window, cx| {
+        let multi_workspace_handle = cx.weak_entity();
+        cx.on_window_closed(move |cx| {
+            let multi_workspace_handle = multi_workspace_handle.clone();
+
+            cx.spawn(async move |cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(501))
+                    .await;
+
+                println!("assert_released");
+                multi_workspace_handle.assert_released();
+            })
+            .detach();
+        })
+        .detach();
+
         let Some(window) = window else {
             return;
         };
